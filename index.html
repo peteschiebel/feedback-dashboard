@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Feedback Dashboard — WordPress VIP Professional Services</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #f5f4f1; }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #f9f8f6; }
+    ::-webkit-scrollbar-thumb { background: #e4e0d8; border-radius: 3px; }
+    button:hover { opacity: 0.82; }
+    button { font-family: inherit; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const T = {
+      bg:           "#f5f4f1",
+      bgSidebar:    "#ffffff",
+      bgCard:       "#ffffff",
+      bgCardAlt:    "#f9f8f6",
+      bgHover:      "#f0ede8",
+      bgActive:     "#fffbf2",
+      border:       "#e4e0d8",
+      borderActive: "#d4a017",
+      textPrimary:  "#1c1917",
+      textBody:     "#44403c",
+      textMuted:    "#78716c",
+      textFaint:    "#a8a29e",
+      accent:       "#c89010",
+      accentBg:     "#fef3c7",
+      accentText:   "#92400e",
+      green:        "#16a34a",
+      greenBg:      "#f0fdf4",
+      teal:         "#0d9488",
+      tealBg:       "#f0fdfa",
+      warning:      "#b45309",
+      warningBg:    "#fffbeb",
+      warningBorder:"#fcd34d",
+      ratingBar:    "#e7e5e0",
+    };
+
+    const CORE_SERVICES = [
+      {
+        id: "performance", label: "Performance", emoji: "⚡",
+        totalProjects: 135, responded: 11, avgRating: 4.91,
+        ratings: [5,5,5,5,5,5,4,5,5,5,5],
+        valuableYes: 11, valuableNo: 0, outcomesYes: 11, outcomesNo: 0,
+        themes: [
+          "Actionable, prioritized recommendations tailored to specific use cases",
+          "Responsive and collaborative team throughout the engagement",
+          "Fresh outside perspective that surfaces blind spots",
+          "Minor feedback: turnaround time occasionally longer than expected",
+        ],
+        quotes: [
+          { text: "The optimizations were focused exactly on the areas we needed to improve. The team was knowledgeable, responsive, and collaborative throughout — the implementation support was highly effective and aligned with our goals.", project: "Prensa Libre Guatemala" },
+          { text: "We were able to get insights into our setup that had previously been unavailable to view, and take specific actions that helped our performance and traffic.", project: "Heavy.com" },
+          { text: "Appreciated outside perspective, and a review of our codebase from someone who isn't working with it on a daily basis.", project: "PMC" },
+          { text: "It's great to have the partnership with VIP. It has opened our eyes to some cache issues that we weren't aware of.", project: "NielsenIQ" },
+        ],
+        lowSample: false,
+      },
+      {
+        id: "arch", label: "Architectural Consulting", emoji: "🏗️",
+        totalProjects: 103, responded: 3, avgRating: 5.0,
+        ratings: [5,5,5],
+        valuableYes: 3, valuableNo: 0, outcomesYes: 3, outcomesNo: 0,
+        themes: [
+          "Deep expertise delivered even under tight timelines",
+          "Patient partnership approach — team listened before advising",
+          "Helped internal teams get up to speed and feel confident",
+          "Customers consistently describe the experience as 'invaluable'",
+        ],
+        quotes: [
+          { text: "Your team was incredibly patient, provided outstanding insights, and delivered on a very tight timeline. I don't know that we EVER would have figured out the geo-blocking impact on AI bots without your consultation. Total game changer for us with global implications.", project: "Merck Human Health AI" },
+          { text: "The knowledge of the team, the ability to listen to what we wanted and work with us to develop it, and their partnership in this process truly was invaluable. They were able to take a project we had trepidations about and make it easy and very successful.", project: "Danaher" },
+          { text: "Helped our internal infrastructure team get a better idea of how to kick off the work internally, and put us in touch with the team we need for future support.", project: "RBC Wealth Management" },
+        ],
+        lowSample: true,
+      },
+      {
+        id: "migration", label: "Migration & Launch", emoji: "🚀",
+        totalProjects: 135, responded: 12, avgRating: 4.83,
+        ratings: [4,5,5,5,5,5,4,5,5,5,5,5],
+        valuableYes: 12, valuableNo: 0, outcomesYes: 12, outcomesNo: 0,
+        themes: [
+          "White-glove experience that reduced anxiety around complex transitions",
+          "Cost-effective alternative to building dedicated migration teams",
+          "Team earned trust through calm, expert handling of unexpected issues",
+          "Request: earlier intro to project management tools (e.g. Rocketlane)",
+        ],
+        quotes: [
+          { text: "This VIP service saved us the cost of hiring a dedicated migration team, along with infrastructure and bandwidth expenses. Their efficiency and expertise significantly reduced our overall costs.", project: "Vox Punch" },
+          { text: "Gave me a ton of confidence and assurance as we went through the process. Out of the box, we noticed improved performance. White glove, super helpful and knowledgeable.", project: "SXSW" },
+          { text: "Really great engagement throughout — very responsive and helpful during testing and implementation, guiding us through the process calmly and expertly.", project: "Distrelec" },
+          { text: "WP VIP made it very easy for us to give them the information we needed to and they handled it from there. They were very responsive, helpful, and did the job so well.", project: "Adweek Partner" },
+        ],
+        lowSample: false,
+      },
+      {
+        id: "upgrade", label: "Upgrade Assurance", emoji: "🛡️",
+        totalProjects: 26, responded: 4, avgRating: 4.75,
+        ratings: [4,5,5,5],
+        valuableYes: 4, valuableNo: 0, outcomesYes: 4, outcomesNo: 0,
+        themes: [
+          "Significant time savings for development teams globally",
+          "Thorough QA process with clear documentation and updates",
+          "Strong individual contributor praise (Pete highlighted repeatedly)",
+          "Edge case suggestion: flag subtle content type/block changes proactively",
+        ],
+        quotes: [
+          { text: "Helped identify issues in locally and globally developed plugins. This saved an immense amount of time for our global team to focus capacity on other development efforts.", project: "Merck Human Health" },
+          { text: "The team did a great job helping us update PHP, plugins, etc. and performed QA after the updates. It saves us a lot of time and effort.", project: "MiTek" },
+          { text: "Pete's guidance and partnership throughout the whole process was absolutely stellar. The entire process was clearly explained with great documentation and updates.", project: "Merck Human Health" },
+        ],
+        lowSample: true,
+      },
+      {
+        id: "onsite", label: "Onsite", emoji: "🤝",
+        totalProjects: 29, responded: 11, avgRating: 4.82,
+        ratings: [5,5,5,5,4,5,5,5,5,5,4],
+        valuableYes: 11, valuableNo: 0, outcomesYes: 11, outcomesNo: 0,
+        themes: [
+          "In-person relationship building created lasting professional bonds",
+          "Multi-track format (Engineering, Architecture, Strategy) highly effective",
+          "Tailored content preparation was noticed and deeply appreciated",
+          "Suggestion: better pre-alignment on deliverable expectations",
+        ],
+        quotes: [
+          { text: "So much thought and work to customize the training to meet our objectives. Very important, organic conversations and connections were made. The trainings were so informative and helped the team to grow and learn.", project: "FRBSF San Francisco" },
+          { text: "WPVIP supplied engineers with the right talent to deliver value. They were professional and able to navigate tough conversations.", project: "News Corp Tabloidfest London" },
+          { text: "Having a technical team including a TAM and an engineer together with the internal team helped us save a lot of time between discussions and tickets.", project: "CNN Brasil São Paulo" },
+          { text: "Meeting face-to-face the people we regularly collaborate with is a bonus and provides an excellent opportunity to get to know more about them personally and professionally.", project: "NCA Sydney" },
+        ],
+        lowSample: false,
+      },
+      {
+        id: "launchday", label: "Launch Day", emoji: "🎯",
+        totalProjects: 114, responded: 5, avgRating: 4.8,
+        ratings: [5,4,5,5,5],
+        valuableYes: 5, valuableNo: 0, outcomesYes: 5, outcomesNo: 0,
+        themes: [
+          "Confidence-building support during high-stakes, stressful moments",
+          "Fast, responsive communication was a recurring highlight",
+          "Particularly valuable for customers with prior migration anxiety",
+          "Proactive outreach (e.g., 'good morning' check-ins) set the right tone",
+        ],
+        quotes: [
+          { text: "I felt supported all the time during the process. It gave me confidence that I could rely on a team of experts if I were blocked or experiencing a problem.", project: "W.K. Kellogg Foundation" },
+          { text: "I really appreciated the 'good morning' chat messages as a way to break the ice in what may be a daunting set of launches. The client was more at ease because of the fast communication response times.", project: "Becker's Healthcare" },
+          { text: "The service provided is great. Timely and on point, all done with great professionalism. Truly happy with the service.", project: "W.K. Kellogg Foundation" },
+        ],
+        lowSample: true,
+      },
+      {
+        id: "hightraffic", label: "High-Traffic Event", emoji: "📈",
+        totalProjects: 33, responded: 2, avgRating: 4.5,
+        ratings: [4,5],
+        valuableYes: 2, valuableNo: 0, outcomesYes: 2, outcomesNo: 0,
+        themes: [
+          "Platform stability successfully maintained through critical events",
+          "Actionable performance suggestions ahead of peak traffic",
+          "Strong communication and partnership noted",
+          "Very small sample size — themes should be considered directional only",
+        ],
+        quotes: [
+          { text: "The service successfully achieved its objective of ensuring platform stability. The platforms have been stable since the beginning of the tournament and are expected to remain so until the end.", project: "UEFA" },
+          { text: "Provided very valuable suggestions to improve site performance. Great communication and partnership.", project: "Adweek" },
+        ],
+        lowSample: true,
+      },
+      {
+        id: "content", label: "Content Consulting", emoji: "📊",
+        totalProjects: 9, responded: 3, avgRating: 5.0,
+        ratings: [5,5,5],
+        valuableYes: 3, valuableNo: 0, outcomesYes: 3, outcomesNo: 0,
+        themes: [
+          "Validated internal trends, giving teams external confidence",
+          "Surfaced new tools and metrics teams weren't leveraging",
+          "Especially high-value for orgs without a dedicated data team",
+          "Suggestion: connect recommendations to specific Parse.ly tactics",
+        ],
+        quotes: [
+          { text: "It's useful to get a fresh set of eyes on our data. Some recommendations align with work already underway — which increases confidence. Other recommendations are new ideas that expand our thinking.", project: "Chronicle.com" },
+          { text: "The team put in a lot of work and we found it really valuable. This service would be EXTREMELY valuable for an org who doesn't have a robust data/audience development team.", project: "Slate" },
+          { text: "Excellent analysis of NW.com's audience performance over the last 12 months, with some actionable outcomes.", project: "National World PLC" },
+        ],
+        lowSample: true,
+      },
+      {
+        id: "viptraining", label: "VIP Training", emoji: "🎓",
+        totalProjects: 44, responded: 4, avgRating: 4.75,
+        ratings: [4,5,5,5],
+        valuableYes: 4, valuableNo: 0, outcomesYes: 4, outcomesNo: 0,
+        themes: [
+          "Well-structured content with practical real-world examples",
+          "Expert-led, hands-on format was highly appreciated",
+          "Flexibility in format structure noted as a strength",
+          "Request: offer advanced-level tracks for experienced engineering teams",
+        ],
+        quotes: [
+          { text: "It provided a clear understanding of the role automated testing plays in modern development workflows, particularly in WordPress. The content was well-structured, logically presented, and grounded in real-world scenarios.", project: "Merck (4/4)" },
+          { text: "It was helpful having Gutenberg subject matter experts on hand to ask questions in real time as we explored the block development workflow.", project: "Digital Trends" },
+          { text: "I really enjoy the trainings — they're informative, easy to follow, and great for structuring information.", project: "Merck (1/4)" },
+        ],
+        lowSample: true,
+      },
+    ];
+
+    const PARSELY = {
+      id: "parsely", label: "Parse.ly Training", emoji: "📡",
+      totalProjects: 1006, responded: 161, avgRating: 4.80,
+      ratings: [5,5,4,5,5,5,5,5,5,5,5,5,5,5,5,5,4,5,5,4,5,5,5,5,5,5,4,5,5,5,5,4,5,5,5,5,5,5,5,5,5,4,5,5,4,4,5,5,5,5,4,5,4,5,5,5,5,5,5,5,5,5,4,5,5,5,5,4,4,5,5,4,4,5,4,5,5,5,5,5,5,4,5,5,5,5,5,5,5,5,5,5,5,5,4,5,5,5,5,5,5,5,5,5,5,5,5,4,5,5,5,5,5,3,5,5,5,3,5,5,5,5,5,5,4,5,2,5,5,5,5,5,5,5,5,5,5,5,5,5,5,4,4,5,5,5,4,5,5,5,4,5,5,5,5,5,5,5,5,4,5],
+      valuableYes: 160, valuableNo: 1, outcomesYes: 156, outcomesNo: 5,
+      themes: [
+        "Trainer expertise (especially journalism background) was a key differentiator",
+        "Practical, use-case-driven approach resonated across all team types",
+        "Strong ability to field questions in real-time while staying on schedule",
+        "Suggestion: encourage attendees to explore the platform before training",
+      ],
+      quotes: [
+        { text: "Being able to hear from an expert facilitator who has journalism experience was such a great way to be introduced to Parsely. Stephanie knew which functions would most likely be of interest to our teams.", project: "Christianity Today" },
+        { text: "Stephanie did an excellent job going over some of the filtering and reporting functions after we'd run out of time. It will be extremely helpful automating our collection processes.", project: "NASA Global Editors" },
+        { text: "She provided some very helpful insights into how to run reports that look at performance of various individual story posts and website sections. Very knowledgeable and able to answer questions immediately.", project: "TCU" },
+        { text: "I appreciate the trainer's time and effort. The fact that she is a former journalist is icing on the cake — she understands our end of things.", project: "San Diego Union Tribune" },
+        { text: "Better understanding the capabilities of our primary analytics tool was a strong team building and educational opportunity. An editor can take these skills throughout their career.", project: "Essence" },
+      ],
+      lowSample: false,
+    };
+
+    function StarRating({ rating, size = "sm" }) {
+      const full = Math.floor(rating);
+      const partial = rating - full;
+      const sz = size === "sm" ? 13 : 16;
+      return (
+        <span style={{ display: "inline-flex", gap: 2, alignItems: "center" }}>
+          {[1,2,3,4,5].map(i => {
+            const fill = i <= full ? 1 : i === full + 1 && partial > 0 ? partial : 0;
+            const gradId = `sg${i}r${String(rating).replace(".","")}-${size}`;
+            return (
+              <svg key={i} width={sz} height={sz} viewBox="0 0 20 20">
+                <defs>
+                  <linearGradient id={gradId}>
+                    <stop offset={`${fill*100}%`} stopColor="#f59e0b" />
+                    <stop offset={`${fill*100}%`} stopColor="#d4d4d4" />
+                  </linearGradient>
+                </defs>
+                <polygon
+                  points="10,1 12.9,7 19.5,7.6 14.5,12 16.2,18.5 10,15 3.8,18.5 5.5,12 0.5,7.6 7.1,7"
+                  fill={fill===1 ? "#f59e0b" : fill===0 ? "#d4d4d4" : `url(#${gradId})`}
+                />
+              </svg>
+            );
+          })}
+        </span>
+      );
+    }
+
+    function RatingBar({ count, total, value }) {
+      const pct = total > 0 ? (count / total) * 100 : 0;
+      const colors = { 5:"#f59e0b", 4:"#fbbf24", 3:"#fde68a", 2:"#d1d5db", 1:"#e5e7eb" };
+      return (
+        <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:5 }}>
+          <span style={{ fontSize:11, color:T.textMuted, width:14, textAlign:"right", fontFamily:"monospace" }}>{value}</span>
+          <div style={{ flex:1, background:T.ratingBar, borderRadius:4, height:8, overflow:"hidden" }}>
+            <div style={{ width:`${pct}%`, height:"100%", background:colors[value]||"#f59e0b", borderRadius:4 }} />
+          </div>
+          <span style={{ fontSize:11, color:T.textFaint, width:28, textAlign:"right" }}>{count}</span>
+        </div>
+      );
+    }
+
+    function MetricPill({ label, value, bg, color, subColor }) {
+      return (
+        <div style={{ background:bg||T.bgCard, border:`1px solid ${T.border}`, borderRadius:10, padding:"12px 18px", minWidth:110 }}>
+          <div style={{ fontSize:22, fontWeight:700, color:color||T.accent, fontFamily:"Georgia,serif" }}>{value}</div>
+          <div style={{ fontSize:11, color:subColor||T.textMuted, marginTop:3, textTransform:"uppercase", letterSpacing:"0.07em" }}>{label}</div>
+        </div>
+      );
+    }
+
+    function QuoteCard({ quote }) {
+      return (
+        <div style={{ background:T.bgCard, borderLeft:`3px solid ${T.accent}`, borderRadius:"0 8px 8px 0", padding:"12px 16px", marginBottom:10, boxShadow:"0 1px 3px rgba(0,0,0,0.06)" }}>
+          <p style={{ margin:"0 0 8px 0", fontSize:13.5, lineHeight:1.65, color:T.textBody, fontStyle:"italic", fontFamily:"Georgia,serif" }}>"{quote.text}"</p>
+          <span style={{ fontSize:11, color:T.textMuted, textTransform:"uppercase", letterSpacing:"0.07em", fontFamily:"monospace" }}>— {quote.project}</span>
+        </div>
+      );
+    }
+
+    function ThemeTag({ text }) {
+      const isImprovement = /suggest|request|feedback|minor|small sample/i.test(text);
+      return (
+        <div style={{ display:"flex", alignItems:"flex-start", gap:10, padding:"9px 12px", borderRadius:7, marginBottom:6, background:isImprovement?T.warningBg:T.bgCard, border:`1px solid ${isImprovement?T.warningBorder:T.border}` }}>
+          <span style={{ fontSize:12, marginTop:1, color:isImprovement?T.warning:T.accent, flexShrink:0 }}>{isImprovement?"↗":"◆"}</span>
+          <span style={{ fontSize:13, color:isImprovement?T.warning:T.textBody, lineHeight:1.55 }}>{text}</span>
+        </div>
+      );
+    }
+
+    function ServiceCard({ svc, isActive, onClick }) {
+      return (
+        <div onClick={onClick} style={{ background:isActive?T.bgActive:"transparent", border:`1px solid ${isActive?T.borderActive:"transparent"}`, borderRadius:9, padding:"11px 13px", cursor:"pointer", marginBottom:4, transition:"all 0.15s ease" }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:5 }}>
+            <div style={{ display:"flex", alignItems:"center", gap:7 }}>
+              <span style={{ fontSize:15 }}>{svc.emoji}</span>
+              <span style={{ fontSize:13, fontWeight:600, color:isActive?T.textPrimary:T.textBody }}>{svc.label}</span>
+            </div>
+            {svc.lowSample && (
+              <span style={{ fontSize:10, color:T.warning, background:T.warningBg, border:`1px solid ${T.warningBorder}`, borderRadius:4, padding:"1px 5px", flexShrink:0 }}>n={svc.responded}</span>
+            )}
+          </div>
+          <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+            <StarRating rating={svc.avgRating} />
+            <span style={{ fontSize:12, color:T.accent, fontWeight:600 }}>{svc.avgRating.toFixed(2)}</span>
+            <span style={{ fontSize:11, color:T.textFaint }}>· {svc.responded} resp.</span>
+          </div>
+        </div>
+      );
+    }
+
+    function ServiceDetail({ svc }) {
+      const [tab, setTab] = useState("themes");
+      const ratingCount = svc.ratings.reduce((acc, r) => { acc[r]=(acc[r]||0)+1; return acc; }, {});
+      const valuablePct = svc.valuableYes+svc.valuableNo > 0 ? Math.round((svc.valuableYes/(svc.valuableYes+svc.valuableNo))*100) : 0;
+      const outcomesPct = svc.outcomesYes+svc.outcomesNo > 0 ? Math.round((svc.outcomesYes/(svc.outcomesYes+svc.outcomesNo))*100) : 0;
+
+      return (
+        <div style={{ height:"100%", display:"flex", flexDirection:"column" }}>
+          <div style={{ marginBottom:20 }}>
+            <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:10 }}>
+              <span style={{ fontSize:28 }}>{svc.emoji}</span>
+              <div>
+                <h2 style={{ margin:0, fontSize:21, color:T.textPrimary, fontFamily:"Georgia,serif", fontWeight:400 }}>{svc.label}</h2>
+                {svc.lowSample && (
+                  <span style={{ fontSize:11, color:T.warning, background:T.warningBg, border:`1px solid ${T.warningBorder}`, borderRadius:5, padding:"2px 8px", display:"inline-block", marginTop:5 }}>
+                    ⚠ Low sample size — interpret with care
+                  </span>
+                )}
+              </div>
+            </div>
+            <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
+              <MetricPill label="Avg Rating" value={`${svc.avgRating.toFixed(2)}/5`} bg={T.accentBg} color={T.accentText} subColor={T.warning} />
+              <MetricPill label="Responses" value={svc.responded} color={T.textBody} subColor={T.textMuted} />
+              <MetricPill label="Found Valuable" value={`${valuablePct}%`} bg={T.greenBg} color={T.green} subColor="#15803d" />
+              <MetricPill label="Outcomes Met" value={`${outcomesPct}%`} bg={T.tealBg} color={T.teal} subColor="#0f766e" />
+            </div>
+          </div>
+
+          <div style={{ background:T.bgCardAlt, borderRadius:10, padding:"14px 16px", marginBottom:16, border:`1px solid ${T.border}` }}>
+            <div style={{ fontSize:11, color:T.textMuted, textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:10 }}>Rating Distribution</div>
+            {[5,4,3,2,1].map(v => <RatingBar key={v} value={v} count={ratingCount[v]||0} total={svc.responded} />)}
+          </div>
+
+          <div style={{ display:"flex", gap:4, marginBottom:12 }}>
+            {[{id:"themes",label:"Themes"},{id:"quotes",label:"Quotes"}].map(t => (
+              <button key={t.id} onClick={()=>setTab(t.id)} style={{ background:tab===t.id?T.textPrimary:"transparent", color:tab===t.id?"#ffffff":T.textMuted, border:`1px solid ${tab===t.id?T.textPrimary:T.border}`, borderRadius:6, padding:"5px 16px", fontSize:12, fontWeight:600, cursor:"pointer", textTransform:"uppercase", letterSpacing:"0.07em", transition:"all 0.15s" }}>{t.label}</button>
+            ))}
+          </div>
+
+          <div style={{ flex:1, overflowY:"auto" }}>
+            {tab==="themes" && svc.themes.map((t,i) => <ThemeTag key={i} text={t} />)}
+            {tab==="quotes" && svc.quotes.map((q,i) => <QuoteCard key={i} quote={q} />)}
+          </div>
+        </div>
+      );
+    }
+
+    function AggregateView({ services, title }) {
+      const totalResponded = services.reduce((a,s)=>a+s.responded,0);
+      const allRatings = services.flatMap(s=>s.ratings);
+      const avgRating = allRatings.length>0 ? allRatings.reduce((a,b)=>a+b,0)/allRatings.length : 0;
+      const allValuable = services.reduce((a,s)=>a+s.valuableYes,0);
+      const allOutcomes = services.reduce((a,s)=>a+s.outcomesYes,0);
+      const valuablePct = Math.round((allValuable/totalResponded)*100);
+      const outcomesPct = Math.round((allOutcomes/totalResponded)*100);
+      const ratingCount = allRatings.reduce((acc,r)=>{acc[r]=(acc[r]||0)+1;return acc;},{});
+
+      return (
+        <div>
+          <div style={{ marginBottom:20 }}>
+            <h3 style={{ margin:"0 0 12px 0", fontSize:13, color:T.textMuted, textTransform:"uppercase", letterSpacing:"0.1em", fontFamily:"monospace" }}>{title} · Aggregate</h3>
+            <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
+              <MetricPill label="Avg Rating" value={`${avgRating.toFixed(2)}/5`} bg={T.accentBg} color={T.accentText} subColor={T.warning} />
+              <MetricPill label="Responses" value={totalResponded} color={T.textBody} subColor={T.textMuted} />
+              <MetricPill label="Found Valuable" value={`${valuablePct}%`} bg={T.greenBg} color={T.green} subColor="#15803d" />
+              <MetricPill label="Outcomes Met" value={`${outcomesPct}%`} bg={T.tealBg} color={T.teal} subColor="#0f766e" />
+            </div>
+          </div>
+
+          <div style={{ background:T.bgCardAlt, borderRadius:10, padding:"14px 16px", marginBottom:16, border:`1px solid ${T.border}` }}>
+            <div style={{ fontSize:11, color:T.textMuted, textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:10 }}>Overall Rating Distribution</div>
+            {[5,4,3,2,1].map(v => <RatingBar key={v} value={v} count={ratingCount[v]||0} total={allRatings.length} />)}
+          </div>
+
+          <div style={{ background:T.bgCard, borderRadius:10, padding:"14px 16px", border:`1px solid ${T.border}` }}>
+            <div style={{ fontSize:11, color:T.textMuted, textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:12 }}>By Service</div>
+            {services.map((svc,idx) => (
+              <div key={svc.id} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"9px 0", borderBottom:idx<services.length-1?`1px solid ${T.border}`:"none" }}>
+                <div style={{ display:"flex", alignItems:"center", gap:8, minWidth:0 }}>
+                  <span style={{ fontSize:14 }}>{svc.emoji}</span>
+                  <span style={{ fontSize:13, color:T.textBody, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{svc.label}</span>
+                  {svc.lowSample && <span style={{ fontSize:11, color:T.warning, flexShrink:0 }}>⚠</span>}
+                </div>
+                <div style={{ display:"flex", alignItems:"center", gap:12, flexShrink:0 }}>
+                  <StarRating rating={svc.avgRating} size="sm" />
+                  <span style={{ fontSize:12, color:T.accent, fontWeight:600, width:32, textAlign:"right" }}>{svc.avgRating.toFixed(2)}</span>
+                  <span style={{ fontSize:11, color:T.textFaint, width:60, textAlign:"right" }}>{svc.responded} resp.</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function App() {
+      const [section, setSection] = useState("core");
+      const [activeService, setActiveService] = useState(null);
+      const [coreView, setCoreView] = useState("aggregate");
+
+      const handleServiceClick = (svc) => {
+        if (activeService?.id === svc.id) { setActiveService(null); setCoreView("aggregate"); }
+        else { setActiveService(svc); setCoreView("detail"); }
+      };
+
+      return (
+        <div style={{ fontFamily:"'Helvetica Neue',Arial,sans-serif", background:T.bg, minHeight:"100vh", color:T.textBody }}>
+
+          {/* Topbar */}
+          <div style={{ borderBottom:`1px solid ${T.border}`, padding:"14px 28px", display:"flex", justifyContent:"space-between", alignItems:"center", background:T.bgSidebar, boxShadow:"0 1px 4px rgba(0,0,0,0.05)" }}>
+            <div>
+              <h1 style={{ margin:0, fontSize:18, color:T.textPrimary, fontFamily:"Georgia,serif", fontWeight:400 }}>Customer Feedback Dashboard</h1>
+              <div style={{ fontSize:12, color:T.textFaint, marginTop:2, fontFamily:"monospace" }}>
+                WordPress VIP Professional Services · {CORE_SERVICES.reduce((a,s)=>a+s.responded,0)+PARSELY.responded} responses
+              </div>
+            </div>
+            <div style={{ display:"flex", gap:6 }}>
+              {[{id:"core",label:"Core Services"},{id:"parsely",label:"Parse.ly Training"}].map(s => (
+                <button key={s.id} onClick={()=>{setSection(s.id);setActiveService(null);setCoreView("aggregate");}} style={{ background:section===s.id?T.textPrimary:T.bgCard, color:section===s.id?"#ffffff":T.textMuted, border:`1px solid ${section===s.id?T.textPrimary:T.border}`, borderRadius:6, padding:"6px 16px", fontSize:12, fontWeight:600, cursor:"pointer", textTransform:"uppercase", letterSpacing:"0.06em", transition:"all 0.15s" }}>{s.label}</button>
+              ))}
+            </div>
+          </div>
+
+          {section==="core" ? (
+            <div style={{ display:"flex", height:"calc(100vh - 57px)" }}>
+              {/* Sidebar */}
+              <div style={{ width:255, flexShrink:0, borderRight:`1px solid ${T.border}`, padding:"16px 12px", overflowY:"auto", background:T.bgSidebar }}>
+                <div onClick={()=>{setActiveService(null);setCoreView("aggregate");}} style={{ padding:"9px 12px", borderRadius:8, marginBottom:14, cursor:"pointer", background:coreView==="aggregate"&&!activeService?T.bgHover:"transparent", border:`1px solid ${coreView==="aggregate"&&!activeService?T.border:"transparent"}`, display:"flex", alignItems:"center", gap:8, transition:"all 0.15s" }}>
+                  <span style={{ fontSize:15, color:T.textMuted }}>◉</span>
+                  <span style={{ fontSize:13, fontWeight:600, color:T.textBody }}>All Core Services</span>
+                </div>
+                <div style={{ fontSize:10, color:T.textFaint, textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:6, paddingLeft:4 }}>By Service</div>
+                {CORE_SERVICES.map(svc => (
+                  <ServiceCard key={svc.id} svc={svc} isActive={activeService?.id===svc.id} onClick={()=>handleServiceClick(svc)} />
+                ))}
+              </div>
+
+              {/* Main */}
+              <div style={{ flex:1, overflowY:"auto", padding:"24px 28px" }}>
+                {coreView==="aggregate"||!activeService
+                  ? <AggregateView services={CORE_SERVICES} title="Core Services" />
+                  : <ServiceDetail svc={activeService} />}
+              </div>
+            </div>
+          ) : (
+            <div style={{ height:"calc(100vh - 57px)", overflowY:"auto", padding:"24px 28px" }}>
+              <ServiceDetail svc={PARSELY} />
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
